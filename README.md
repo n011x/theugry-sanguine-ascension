@@ -13,6 +13,7 @@ Crimson Court 2.0.1 (client-only, оригинальные предметы Witc
 ## Документация
 - [Аудит сборки и оригинала](docs/AUDIT.md)
 - [Геймдизайн, прогрессия, лор и VFX](docs/GAMEPLAY.md)
+- [Отдельное лор-ревью и черновик guidebook](docs/LORE.md)
 - [Техническая архитектура и контракты](docs/ARCHITECTURE.md)
 - [Матрица тестов и дорожная карта](docs/VALIDATION.md)
 - [Правила работы агентов](AGENTS.md)
