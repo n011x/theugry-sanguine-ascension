@@ -18,7 +18,7 @@
 
 ## Контекст и зафиксированный стек
 Minecraft Java 1.21.1 / NeoForge 21.1.268 / Java 21; Witchery 0.5.43, GeckoLib 4.9.6. Версия Witchery из THEUGRY pack.lock.json на main: SHA-256 8f3cbe8e38edf3973b9ea3d11933daaf7a8fd26ee7ffe562eccd75a54785eaa1. Сверено с публичным JAR. Не утверждение о фактическом production-профиле.
-Crimson Court 2.0.1 (client-only, оригинальные предметы Witchery); Velocity 0.1.1 (client-only); Guard — серверные правила PvP/регионов. Интеграции обязательны.
+Crimson Court 2.0.1 (client-only, оригинальные предметы Witchery); Velocity 0.1.1 (client-only); Guard — серверные правила PvP/регионов. Guard — обязательная верифицированная серверная интеграция для PvP, fail-closed; Crimson Court и Velocity — независимые client-only модули, optional bridges/fallback; Steadfast — отдельное зачарование, не hard dependency.
 
 ## Документация
 - [Аудит сборки и оригинала](docs/AUDIT.md)
