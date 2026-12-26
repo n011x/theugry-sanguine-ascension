@@ -1,0 +1,148 @@
+import java.security.MessageDigest
+import java.util.Locale
+
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.123'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// Fail-closed local Witchery compileOnly dependency verification
+def pinnedWitcherySha256 = '8f3cbe8e38edf3973b9ea3d11933daaf7a8fd26ee7ffe562eccd75a54785eaa1'
+def configuredWitcherySha256 = (project.findProperty('witchery_sha256') ?: '').toString().trim().toLowerCase(Locale.ROOT)
+if (configuredWitcherySha256 != pinnedWitcherySha256) {
+    throw new GradleException(
+        "witchery_sha256 property mismatch: expected ${pinnedWitcherySha256}, got '${configuredWitcherySha256}'"
+    )
+}
+
+def witcheryJarProp = project.findProperty('witcheryJar')?.toString()?.trim()
+if (!witcheryJarProp) {
+    throw new GradleException(
+        'Missing required -PwitcheryJar=<path-to-witchery-0.5.43+mc1.21.1.jar> property (fail-closed).'
+    )
+}
+
+def witcheryJarFile = file(witcheryJarProp)
+if (!witcheryJarFile.isFile()) {
+    throw new GradleException(
+        "Witchery JAR does not exist or is not a regular file: ${witcheryJarProp}"
+    )
+}
+
+def computeSha256 = { File target ->
+    def digest = MessageDigest.getInstance('SHA-256')
+    target.withInputStream { input ->
+        byte[] buffer = new byte[8192]
+        int read
+        while ((read = input.read(buffer)) != -1) {
+            digest.update(buffer, 0, read)
+        }
+    }
+    digest.digest().collect { String.format('%02x', it) }.join('')
+}
+
+def actualWitcherySha256 = computeSha256(witcheryJarFile)
+if (actualWitcherySha256 != pinnedWitcherySha256) {
+    throw new GradleException(
+        "Witchery JAR SHA-256 mismatch for ${witcheryJarFile.name}: expected ${pinnedWitcherySha256}, got ${actualWitcherySha256}"
+    )
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly files(witcheryJarFile)
+    testCompileOnly files(witcheryJarFile)
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+tasks.withType(ProcessResources).configureEach {
+    def replaceProperties = [
+        minecraft_version       : minecraft_version,
+        minecraft_version_range : minecraft_version_range,
+        neo_version             : neo_version,
+        neo_version_range       : neo_version_range,
+        loader_version_range    : loader_version_range,
+        mod_id                  : mod_id,
+        mod_name                : mod_name,
+        mod_license             : mod_license,
+        mod_version             : mod_version,
+        mod_authors             : mod_authors,
+        witchery_version        : witchery_version,
+        witchery_version_range  : witchery_version_range
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes(
+            'Specification-Title'     : mod_id,
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : mod_name,
+            'Implementation-Version'  : project.version
+        )
+    }
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

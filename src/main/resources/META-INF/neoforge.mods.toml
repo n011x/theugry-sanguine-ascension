@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "sanguine_ascension"
+version = "0.1.0-dev"
+displayName = "Sanguine Ascension"
+
+[[dependencies.sanguine_ascension]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.268]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.sanguine_ascension]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.sanguine_ascension]]
+modId = "witchery"
+type = "required"
+versionRange = "[0.5.43+mc1.21.1]"
+ordering = "AFTER"
+side = "BOTH"

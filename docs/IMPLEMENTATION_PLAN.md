@@ -1,6 +1,6 @@
 # Порядок выполнения — stage gates
 
-Каждый этап имеет owner/worker, scopes and evidence according to BUILD_METHODOLOGY.md. Согласовано направление; code not started. No merge into THEUGRY; isolated R&D worktree only. Current status: design + VFX reference handoff COMPLETE (D11, 26.12.2026); implementation stages 00–10 NOT STARTED. [ORCHESTRATION.md](ORCHESTRATION.md) and [kickoff](../PROMPT_HERDR.md) control start.
+Этапы выполняются в отдельной R&D ветке по [методологии](BUILD_METHODOLOGY.md) и [правилам оркестрации](ORCHESTRATION.md). Состояние на 27.12.2026 и следующая задача зафиксированы в [пакете передачи](HANDOFF.md). Gate 00 пройден для запуска Stage 01. Stage 01 в работе, загрузчик проверен. Этапы 02–10 ожидают выполнения.
 
 | Stage | Task | Dependency | Gate / acceptance |
 |---|---|---|---|
